@@ -1,0 +1,29 @@
+{
+  "n_rows": 10000,
+  "n_train": 7000,
+  "n_test": 3000,
+  "overall_base": {
+    "accuracy": 0.867,
+    "ROC AUC": 0.9345781277043845,
+    "selection rate": 0.2826666666666667,
+    "base rate (test)": 0.30966666666666665
+  },
+  "di_base": 0.5578874218207089,
+  "di_ci95": [
+    0.49314067071702133,
+    0.6304877833275103
+  ],
+  "true_base_rate_ratio_test": 0.5699999201233296,
+  "di_pp": 0.6431202223766505,
+  "di_nosex": 0.6991753170604588,
+  "acc_pp": 0.8683333333333333,
+  "acc_nosex": 0.8643333333333333,
+  "auc_nosex": 0.9300983025106044,
+  "changed_decisions_pp": 44,
+  "max_female_threshold_passing_4_5": 0.24,
+  "female_threshold_equal_tpr": 0.42,
+  "proxy_auc_sex": 0.672719417311919,
+  "coef_sex_male": 0.7904343900792435,
+  "pipeline_vs_guide_agreement": 0.9996666666666667,
+  "same_pred_nosex_vs_base": 0.97
+}
