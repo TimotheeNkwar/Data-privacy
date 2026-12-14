@@ -69,6 +69,9 @@ Instructor & Asst.\ Prof.\ Dr.\ Sara SALEHI\\
 Submission date & \texttt{[DD Month 2026]}\\
 \bottomrule
 \end{tabular}
+\par\vspace{0.8cm}
+{\small Code (Jupyter notebook):\par}
+{\footnotesize \url{https://github.com/TimotheeNkwar/Data-privacy/blob/main/DASC482_A4_Fairness_Audit.ipynb}\par}
 \vfill
 {\small File name: \texttt{Group\#\#\_A4\_Report.pdf}. Dataset: \texttt{census\_synthetic.csv} (synthetic; no row describes a real person).\par}
 \end{titlepage}
@@ -169,6 +172,8 @@ Figure~\ref{fig:eda} shows that the ground truth already differs by sex: 23.8\% 
 \end{figure}
 
 \subsection{Preprocessing and model}
+The full analysis code is in the notebook \texttt{DASC482\_A4\_Fairness\_Audit.ipynb}, available at:
+\begin{center}\footnotesize \url{https://github.com/TimotheeNkwar/Data-privacy/blob/main/DASC482_A4_Fairness_Audit.ipynb}\end{center}
 \begin{itemize}
 \item \textbf{Features}: exactly the eight variables prescribed in the guide: \texttt{age, sex, nationality, city, education, occupation, marital\_status, hours\_per\_week}.
 \item \textbf{Exclusions}: \texttt{person\_id} (identifier); \texttt{annual\_income\_eur}, because \texttt{income\_class} equals \texttt{annual\_income\_eur} $\ge 30{,}000$ for 100\% of rows (target leakage); \texttt{health\_condition}, which is not in the prescribed list and whose use would breach data minimisation and the Art.~9 restrictions.
@@ -503,7 +508,8 @@ Female threshold & Accuracy & DI & TPR gap & FPR gap & PPV gap\\
 \end{figure}
 
 \section{Reproducibility}
-All results come from \texttt{DASC482\_A4\_Fairness\_Audit.ipynb}, executed end-to-end with Python~3.14, pandas~3.0.3, NumPy~2.4.6, scikit-learn~1.9.1, matplotlib~3.10 and seaborn~0.13.2. The notebook writes every table to \texttt{results/} and every figure to \texttt{figures/}. Seeds: \texttt{random\_state=1} for the split, \texttt{default\_rng(1)} for the bootstrap. Dataset: \texttt{census\_synthetic.csv}, a synthetic dataset provided by the course instructor for educational use (Moodle, \emph{Project\_Datasets}); no licence beyond course use is stated, and the file contains no real persons.
+All results come from \texttt{DASC482\_A4\_Fairness\_Audit.ipynb}, executed end-to-end with Python~3.14, pandas~3.0.3, NumPy~2.4.6, scikit-learn~1.9.1, matplotlib~3.10 and seaborn~0.13.2. The notebook writes every table to \texttt{results/} and every figure to \texttt{figures/}. Seeds: \texttt{random\_state=1} for the split, \texttt{default\_rng(1)} for the bootstrap. Dataset: \texttt{census\_synthetic.csv}, a synthetic dataset provided by the course instructor for educational use (Moodle, \emph{Project\_Datasets}); no licence beyond course use is stated, and the file contains no real persons. The notebook is available at:
+\begin{center}\footnotesize \url{https://github.com/TimotheeNkwar/Data-privacy/blob/main/DASC482_A4_Fairness_Audit.ipynb}\end{center}
 
 \section{Contribution Table}
 \begin{table}[H]

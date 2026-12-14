@@ -1,0 +1,32 @@
+# --- LaTeX build files (the final PDF is kept) ---
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+*.nav
+*.snm
+
+# --- Python ---
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# --- Jupyter ---
+.ipynb_checkpoints/
+.notebook/
+
+# --- Editors / OS / local tools ---
+.claude/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*~
