@@ -106,16 +106,16 @@ The data are \emph{synthetic}: computer-generated records that look realistic bu
 \section{Background and Related Work}
 
 \subsection{Algorithmic fairness}
-Algorithmic bias arises when a system produces systematically worse outcomes for some groups. Barocas et al.\ (2023) distinguish several sources that matter here: \emph{historical} or \emph{label bias}, when the target itself records past discrimination (for example a gender pay gap); \emph{representation} differences, when groups are distributed differently across occupations; and \emph{proxy} effects, when apparently neutral variables carry information about the protected attribute.
+Bias in algorithms occurs when a system yields systematically worse results for some people. Barocas et al.\ (2023) identify different types of biases that could cause such issues: \emph{historical}/\emph{label bias}, wherein the target itself contains previous discrimination (e.g., the wage gap between men and women); \emph{representation} differences, where the distribution of people is different across jobs; and \emph{proxies}, where a seemingly neutral variable is predictive of the protected variable.
 
 \subsection{Fairness metrics}
-Group fairness definitions compare statistics computed separately for each group from the confusion matrix (Lecture~10 \S2.4):
+Group fairness notions are based on statistics derived independently for each group using the confusion matrix (Lecture~10, Section~2.4):
 \begin{itemize}
-\item \textbf{Demographic (statistical) parity}: equal selection rates $P(\hat Y=1\mid G=g)$. Its ratio form is \emph{disparate impact}, studied formally by Feldman et al.\ (2015).
-\item \textbf{Equal opportunity}: equal true positive rates; \textbf{equalised odds}: equal TPR \emph{and} FPR (Hardt et al., 2016).
-\item \textbf{Predictive parity}: equal positive predictive value, closely related to calibration within groups.
+\item \textbf{Demographic (statistical) parity}: equality of selection rates $P(\hat Y=1\mid G=g)$. \emph{Disparate impact} -- ratio form of demographic parity investigated by Feldman et al.\ (2015).
+\item \textbf{Equal opportunity}: equality of true positive rates, \textbf{equalized odds}: equality of TPR and FPR (Hardt et al., 2016).
+\item \textbf{Predictive parity}: equality of positive predictive value which is related to calibration.
 \end{itemize}
-Dwork et al.\ (2012) argued that simply hiding the protected attribute (``fairness through unawareness'') is insufficient because of correlated features.
+Dwork et al.\ (2012) stated that simply ignoring the protected attribute was not enough due to correlated features.
 
 \subsection{Impossibility results}
 Chouldechova (2017) and Kleinberg et al.\ (2017) proved that when base rates differ between groups, a non-perfect classifier cannot simultaneously satisfy predictive parity and equal error rates. The ProPublica analysis of the COMPAS risk score (referenced in topic~A3 of the guide) made this conflict public: similar PPV for Black and white defendants but very different false positive rates. Our income data have different base rates by sex (Section~\ref{sec:eda}), so the same tension is expected.
