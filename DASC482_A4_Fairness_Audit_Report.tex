@@ -98,7 +98,7 @@ By following the five steps recommended for A4 in the guide for our project, we 
 \end{description}
 
 \subsection{Scope and limitations}
-The data are \emph{synthetic}: realistic computer-generated records that describe no real person, so the findings illustrate audit methods, not real incomes in Cyprus. Further limitations are discussed in Section~8.
+The data are \emph{synthetic}: realistic computer-generated records that describe no real person, so the findings illustrate audit methods, not real incomes in Cyprus.
 
 % ============================================================= 2
 \section{Background and Related Work}
@@ -119,87 +119,49 @@ Dwork et al.\ (2012) stated that simply ignoring the protected attribute was not
 Chouldechova (2017) and Kleinberg et al.\ (2017) proved that when base rates differ between groups, an imperfect classifier cannot satisfy predictive parity and equal error rates at the same time. Our base rates differ by sex (Section~\ref{sec:eda}), so the same tension is expected.
 
 \subsection{The four-fifths rule}
-The four-fifths rule comes from the U.S. \emph{Uniform Guidelines on Employee Selection Procedures} (EEOC et al., 1978): a group selection rate below 80\% of the highest group's rate ``will generally be regarded'' as evidence of adverse impact. It is a screening heuristic, not a legal finding, and it is not part of EU law; we use it because the guide prescribes it.
+The four-fifths rule (EEOC et al., 1978) treats a group selection rate below 80\% of the highest group's rate as evidence of adverse impact. It is a U.S. screening heuristic, not a legal finding nor part of EU law; we use it because the guide prescribes it.
 
 % ============================================================= 3
 \section{Dataset and Methodology}
 
 \subsection{Dataset description}
 \label{sec:eda}
-We use only the instructor-provided file \texttt{census\_synthetic.csv} (10{,}000 rows, 12 columns, no missing values or duplicates), loaded with \texttt{keep\_default\_na=False} so that pandas does not read the \texttt{health\_condition} category \texttt{"None"} as missing. Table~\ref{tab:vars} classifies the variables following Lecture~6 \S1.4.
+We use only the instructor-provided file \texttt{census\_synthetic.csv} (10{,}000 rows, 12 columns, no missing values or duplicates), loaded with \texttt{keep\_default\_na=False} so that pandas keeps the \texttt{health\_condition} category \texttt{"None"}. Table~\ref{tab:vars} (Appendix~\ref{app:defs}) classifies the variables.
 
-\begin{table}[H]
-\centering
-\caption{Variables in \texttt{census\_synthetic.csv} and their role in this study.}
-\label{tab:vars}
-\small
-\begin{tabularx}{\textwidth}{lYl}
-\toprule
-Column & Content & Role \\
-\midrule
-\texttt{person\_id} & Row number 1--10{,}000 (pseudonymous ID) & excluded \\
-\texttt{age}, \texttt{hours\_per\_week} & Numerical (age 18--80; hours 0 if not working) & feature \\
-\texttt{sex} & Female (4{,}735) / Male (5{,}265) & feature \& protected attribute \\
-\texttt{nationality}, \texttt{city} & 10 and 8 categories (quasi-identifiers) & feature \\
-\texttt{education}, \texttt{occupation}, \texttt{marital\_status} & 5, 9 and 4 categories & feature \\
-\texttt{annual\_income\_eur} & Yearly income (sensitive) & excluded -- target leakage \\
-\texttt{income\_class} & \texttt{>=30K} (31.0\%) / \texttt{<30K} & target \\
-\texttt{health\_condition} & Special-category data (GDPR Art.~9) & excluded \\
-\bottomrule
-\end{tabularx}
-\end{table}
 
 Figure~\ref{fig:eda} shows that the ground truth already differs by sex: 23.8\% of women and 38.1\% of men earn at least \texteuro30{,}000. Women work fewer hours (30.8 vs 34.9 per week) and are under-represented among Managers (5.8\% vs 9.2\%) and Technicians (9.9\% vs 14.7\%), two of the highest-earning occupations (Figure~\ref{fig:occ}).
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{fig1_target_and_sex.pdf}
-\caption{Target distribution, sex distribution and the share of each sex earning \texteuro30{,}000 or more (base rate).}
+\caption{Target, sex and base rate by sex.}
 \label{fig:eda}
 \end{figure}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{fig3_occupation_education.pdf}
-\caption{Occupation mix by sex (left, sorted by the share of each occupation above \texteuro30{,}000) and share above \texteuro30{,}000 by education and sex (right).}
+\caption{Occupation mix by sex (left) and share above \texteuro30{,}000 by education and sex (right).}
 \label{fig:occ}
 \end{figure}
 
 \subsection{Preprocessing and model}
-The full analysis code is in the notebook \texttt{DASC482\_A4\_Fairness\_Audit.ipynb}, available at:
+The analysis code (Jupyter notebook) is available at:
 \begin{center}\footnotesize \url{https://github.com/TimotheeNkwar/Data-privacy/blob/main/DASC482_A4_Fairness_Audit.ipynb}\end{center}
 \begin{itemize}
-\item \textbf{Features}: exactly the eight variables prescribed in the guide: \texttt{age, sex, nationality, city, education, occupation, marital\_status, hours\_per\_week}.
+\item \textbf{Features}: the eight prescribed variables: \texttt{age, sex, nationality, city, education, occupation, marital\_status, hours\_per\_week}.
 \item \textbf{Exclusions}: \texttt{person\_id} (identifier); \texttt{annual\_income\_eur}, which defines \texttt{income\_class} exactly (target leakage); \texttt{health\_condition}, which is not prescribed and is special-category data (Art.~9).
-\item \textbf{Target}: $y=1$ if \texttt{income\_class} is \texttt{>=30K}, otherwise $y=0$.
-\item \textbf{Encoding}: one-hot encoding (\texttt{drop="first"}) in a scikit-learn \texttt{Pipeline} fitted on the training set only; numerical features are unscaled, as in the starter code. Test predictions agree with the guide's \texttt{pd.get\_dummies} code on 99.97\% of rows.
+\item \textbf{Target}: $y=1$ if \texttt{income\_class} is \texttt{>=30K}.
+\item \textbf{Encoding}: one-hot encoding (\texttt{drop="first"}) in a scikit-learn \texttt{Pipeline} fitted on training data only; predictions match the guide's starter code on 99.97\% of test rows.
 \item \textbf{Split}: 70/30, \texttt{random\_state=1} (test set: 1{,}439 women, 1{,}561 men).
 \item \textbf{Model}: \texttt{LogisticRegression(max\_iter=2000)}, default threshold 0.50.
 \end{itemize}
 
 \subsection{Evaluation methodology}
-For each group we compute the confusion matrix on the test set and the metrics in Table~\ref{tab:defs}; a warning is raised for any denominator below 30 (none occurred).
+For each group we compute the confusion matrix on the test set and the metrics defined in Table~\ref{tab:defs} (Appendix~\ref{app:defs}); no denominator was below 30.
 
-\begin{table}[H]
-\centering
-\caption{Metric definitions (Lecture 10 \S2.4).}
-\label{tab:defs}
-\small
-\begin{tabular}{lll}
-\toprule
-Metric & Formula & Associated fairness notion\\
-\midrule
-Accuracy & $(TP+TN)/n$ & overall accuracy equality\\
-Selection rate (SR) & $(TP+FP)/n$ & demographic parity\\
-True positive rate (TPR) & $TP/(TP+FN)$ & equal opportunity\\
-False positive rate (FPR) & $FP/(FP+TN)$ & equalised odds (with TPR)\\
-Positive predictive value (PPV) & $TP/(TP+FP)$ & predictive parity\\
-Disparate impact (DI) & $\min_g SR_g / \max_g SR_g$ & four-fifths rule: DI $\ge 0.80$\\
-\bottomrule
-\end{tabular}
-\end{table}
 
-We run three experiments: \textbf{E1} baseline (all features, threshold 0.50); \textbf{E2} the same probabilities with a 0.40 threshold for women; \textbf{E3} a model retrained without \texttt{sex}, which is kept only for evaluation. A bootstrap ($B=2{,}000$) gives a confidence interval for DI, and a sweep of the female threshold from 0.20 to 0.50 traces the trade-off curve (data flow in Figure~\ref{fig:dfd}).
+We run three experiments: \textbf{E1} baseline (threshold 0.50); \textbf{E2} the same probabilities with a 0.40 threshold for women; \textbf{E3} a model retrained without \texttt{sex}. A bootstrap ($B=2{,}000$) gives a confidence interval for DI, and a sweep of the female threshold (0.20--0.50) traces the trade-off (Figure~\ref{fig:dfd}).
 
 \begin{figure}[H]
 \centering
@@ -228,7 +190,7 @@ We run three experiments: \textbf{E1} baseline (all features, threshold 0.50); \
 \draw[arr] (sex) |- (audit);
 \draw[arr] (sex) -- node[above,font=\scriptsize]{E2 only} (thr);
 \end{tikzpicture}
-\caption{Data-flow diagram of the audit. \texttt{sex} is a model input in E1/E2, is removed in E3, and is always used for group evaluation.}
+\caption{Data flow of the audit; \texttt{sex} is always used for evaluation.}
 \label{fig:dfd}
 \end{figure}
 
@@ -236,11 +198,11 @@ We run three experiments: \textbf{E1} baseline (all features, threshold 0.50); \
 \section{Experimental Results}
 
 \subsection{Baseline model (E1)}
-The baseline reaches 0.867 accuracy and 0.935 ROC AUC, predicting the positive class for 28.3\% of people (true rate 31.0\%). Occupation has the largest coefficients (Manager +5.03 log-odds, Professional +3.04, Technician +1.51). The \texttt{sex\_Male} coefficient is +0.79 (odds ratio 2.20): all else equal, a man's odds of a high-income prediction double. Group results are in Table~\ref{tab:e1} and Figure~\ref{fig:e1}.
+The baseline reaches 0.867 accuracy and 0.935 ROC AUC. Occupation has the largest coefficients (Manager +5.03 log-odds). The \texttt{sex\_Male} coefficient is +0.79 (odds ratio 2.20): all else equal, a man's odds of a high-income prediction double (Table~\ref{tab:e1}, Figure~\ref{fig:e1}).
 
 \begin{table}[H]
 \centering
-\caption{Baseline model (E1, threshold 0.50): confusion matrices and metrics by sex (test set).}
+\caption{Baseline (E1, threshold 0.50): confusion matrix and metrics by sex.}
 \label{tab:e1}
 \small
 \begin{tabular}{lrrrrr|rrrrrr}
@@ -262,43 +224,26 @@ Gap (M$-$F) & & & & & & 0.168 & $-0.047$ & 0.159 & 0.054 & 0.046 & 0.042\\
 \label{fig:e1}
 \end{figure}
 
-Women are selected less often, and qualified women are missed more often: 29.4\% of women who truly earn at least \texteuro30{,}000 are classified below it, against 24.0\% of men (FNR). Men receive more false positives (FPR 0.102 vs 0.055). The higher accuracy for women (0.892 vs 0.844) mostly reflects their lower base rate, not better treatment.
+Women are selected less often, and qualified women are missed more often: the FNR is 29.4\% for women against 24.0\% for men. Men receive more false positives (FPR 0.102 vs 0.055). Women's higher accuracy (0.892 vs 0.844) reflects their lower base rate, not better treatment.
 
 \subsection{Disparate impact and the four-fifths rule}
 \[
 \mathrm{DI}=\frac{SR_{\text{Female}}}{SR_{\text{Male}}}=\frac{0.2001}{0.3587}=0.558 < 0.80 .
 \]
-The baseline \textbf{fails} the four-fifths rule, and the bootstrap 95\% interval [0.493, 0.630] lies entirely below 0.80. The ratio of the \emph{true} base rates is 0.570, so most of the gap comes from the labels: even a perfect classifier would fail the rule.
+The baseline \textbf{fails} the four-fifths rule; the bootstrap 95\% interval [0.493, 0.630] lies entirely below 0.80. The true base-rate ratio is 0.570, so most of the gap comes from the labels: even a perfect classifier would fail.
 
 \subsection{Threshold adjustment (E2)}
-With a 0.40 threshold for women, 44 decisions change, all from \texttt{<30K} to \texttt{>=30K} (Table~\ref{tab:e2}).
+With a 0.40 threshold for women, 44 decisions change, all from \texttt{<30K} to \texttt{>=30K} (Table~\ref{tab:summary}; female details in Table~\ref{tab:e2}, Appendix~\ref{app:results}).
 
-\begin{table}[H]
-\centering
-\caption{Female metrics before and after post-processing (male metrics are unchanged by construction).}
-\label{tab:e2}
-\small
-\begin{tabular}{lrrrrrr}
-\toprule
-Female group & Accuracy & SR & TPR & FPR & FNR & PPV\\
-\midrule
-E1 baseline (0.50) & 0.892 & 0.200 & 0.706 & 0.055 & 0.294 & 0.785\\
-E2 post-processed (0.40) & 0.894 & 0.231 & 0.781 & 0.073 & 0.219 & 0.753\\
-Change & $+0.003$ & $+0.031$ & $+0.075$ & $+0.018$ & $-0.075$ & $-0.032$\\
-\midrule
-Male (0.50, both) & 0.844 & 0.359 & 0.760 & 0.102 & 0.240 & 0.827\\
-\bottomrule
-\end{tabular}
-\end{table}
 
-DI rises from 0.558 to \textbf{0.643}, which still \textbf{fails} the rule. The TPR gap shrinks to $-0.021$ (women slightly higher) and the FPR gap to 0.029, so E2 is close to \emph{equal opportunity}, but the PPV gap widens from 0.042 to 0.074. Accuracy does not fall (0.867 to 0.868): the 44 changes are 24 new true positives and 20 new false positives.
+DI rises to \textbf{0.643} but still \textbf{fails}. The TPR gap shrinks to $-0.021$ and the FPR gap to 0.029, close to \emph{equal opportunity}, but the PPV gap widens from 0.042 to 0.074. Accuracy does not fall (0.868): the 44 changes are 24 true and 20 false positives.
 
-In the sweep (Figure~\ref{fig:sweep}), TPR is best equalised at a female threshold of 0.42. DI reaches 0.80 only at \textbf{0.24}, which lowers accuracy to 0.858, raises the female FPR to 0.123 (male 0.102), lowers female PPV to 0.666 and gives women a TPR 0.099 \emph{higher} than men's (0.859 vs 0.760).
+In the sweep (Figure~\ref{fig:sweep}), TPR is best equalised at 0.42. DI reaches 0.80 only at a female threshold of \textbf{0.24}, which lowers accuracy to 0.858 and female PPV to 0.666, and raises the female FPR to 0.123 and TPR to 0.859, above men's 0.760.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.85\textwidth]{fig6_threshold_sweep.pdf}
-\caption{Female decision threshold (male fixed at 0.50) against disparate impact and overall accuracy.}
+\caption{Female threshold (male fixed at 0.50) against DI and accuracy.}
 \label{fig:sweep}
 \end{figure}
 
@@ -307,7 +252,7 @@ Without \texttt{sex}, the model is almost as accurate (0.864, AUC 0.930); Table~
 
 \begin{table}[H]
 \centering
-\caption{Comparison of the three experiments on the same 3{,}000 test rows. Gaps are Male minus Female.}
+\caption{The three experiments on the same 3{,}000 test rows (gaps: Male minus Female).}
 \label{tab:summary}
 \small
 \begin{tabular}{lccc}
@@ -326,7 +271,7 @@ TPR gap / FPR gap / PPV gap & 0.054 / 0.046 / 0.042 & $-0.021$ / 0.029 / 0.074 &
 \end{tabular}
 \end{table}
 
-DI rises to \textbf{0.699}, the best of the three, but still \textbf{fails}, and 97\% of decisions are unchanged. FPRs become almost equal, but the PPV gap is the largest (0.111). The other seven features predict whether a person is female with AUC 0.673 (0.5 = no information); occupation is the strongest proxy (Cram\'er's $V=0.106$), the others are weak ($V\le 0.030$). Figure~\ref{fig:cmp} shows the comparison.
+DI rises to \textbf{0.699} but still \textbf{fails}, and 97\% of decisions are unchanged (Figure~\ref{fig:cmp}). FPRs become almost equal, but the PPV gap is the largest (0.111). The other features predict sex with AUC 0.673; occupation is the strongest proxy (Cram\'er's $V=0.106$).
 
 \begin{figure}[H]
 \centering
@@ -345,29 +290,29 @@ The findings rely directly on the impossibility theorem of Kleinberg et al.\ (20
 However, the clearest sign of bias is not simply the difference in selection rate but the \texttt{sex\_Male} coefficient: holding occupation, education, hours, and every other variable fixed, men are expected to earn more. In the synthetic population, this constitutes either \emph{label} or \emph{historical} bias. The model learns accurately that in this dataset women in the same occupations earn less and creates a rule from this pattern. Applying the rule would mean applying a general statistical pattern to every woman individually, which goes against the deontological approach of seeing people as individuals, and goes against ACM Principle 1.4, ``Be fair and take action not to discriminate'' (ACM, 2018). From E3, we see that removing the attribute does not fix the issue, since occupation segregation (females being underrepresented as Managers and Technicians) still accounts for some of the selection-rate gap, as Dwork et al.\ (2012) expected. Unawareness has another cost, which is the inability of an organisation that does not collect data about someone's sex to measure DI and correct using an E2-style algorithm.
 
 \subsection{Contextual integrity and data minimisation}
-Under contextual integrity (Lecture~6), people gave their age, job, family status and health for a population \emph{survey}; using them for individual credit or eligibility decisions breaks the norms of that context, even if every attribute is accurate. Our design minimises data: \texttt{health\_condition}, \texttt{annual\_income\_eur} and \texttt{person\_id} are excluded, and \texttt{sex} is used only for evaluation in E3. In production, the audit copy of sex should be stored separately, with restricted access.
+Under contextual integrity (Lecture~6), people gave their data for a population \emph{survey}; using them for individual credit decisions breaks the norms of that context, even if the data are accurate. Our design minimises data: \texttt{health\_condition}, \texttt{annual\_income\_eur} and \texttt{person\_id} are excluded.
 
 \subsection{Transparency, accountability and human oversight}
 Logistic regression is intelligible since all the coefficients in Section~4.1 are transparent and can be disclosed and explained (for instance: ``Manager status increases the odds by 153''). Thus, this makes the sex coefficient visible; the coefficient could be obscured in some black-box model that acts similarly. However, transparency does not imply accountability on its own. Ownership of the threshold setting in E2 must belong to someone, as it is a clearly defined group-dependent rule. Under the ACM Code (2.5 and 3.1 principles: careful risk assessment and good of the society as primary, respectively), the developers are responsible for informing the decision-makers about the disparity and related trade-offs instead of presenting the accuracy rate (86.7\%).
 
 \subsection{Potential harms}
-If such a model screened applicants for credit, housing or job adverts, a 29.4\% miss rate for high-earning women (24.0\% for men) would mean worse offers and fewer opportunities. At scale this is \emph{allocative harm}, and it feeds back into the data: people denied opportunities never generate the records that would prove the model wrong. With synthetic data, these harms remain hypothetical.
+If such a model screened applicants for credit, housing or jobs, the 29.4\% miss rate for high-earning women would mean fewer opportunities: an \emph{allocative harm} that feeds back into the data, since people who are refused never generate the records that would prove the model wrong. With synthetic data, this harm is hypothetical.
 
 % ============================================================= 6
 \section{Legal and Regulatory Considerations}
 
-\paragraph{Applicability.} The GDPR covers data about identifiable people (Art.~4(1)), so it does not apply to our synthetic data. The analysis below concerns a hypothetical deployment on real people in the EU (or under similar laws such as Turkey's KVKK or Law 89/2007 in Northern Cyprus).
+\paragraph{Applicability.} The GDPR covers data about identifiable people (Art.~4(1)), so it does not apply to our synthetic data. We discuss a hypothetical deployment on real people in the EU.
 
 \begin{itemize}
-\item \textbf{Art.~5 GDPR (principles).} \emph{Fairness} (5(1)(a)) is engaged by a model that disadvantages women; \emph{purpose limitation} (5(1)(b)) restricts re-using survey data for individual decisions; \emph{data minimisation} (5(1)(c)) supports excluding health and identifiers; \emph{accuracy} (5(1)(d)) matters because 29.4\% of high-earning women are misclassified.
-\item \textbf{Art.~6 (lawfulness).} A lender would need a legal basis such as contract necessity or legitimate interests (6(1)(b)/(f)); the latter requires a balancing test that the disparity weakens.
-\item \textbf{Art.~9 (special categories).} \texttt{health\_condition} is health data, which cannot be processed without an Art.~9(2) exception; none fits an income model. Sex is \emph{not} an Art.~9 category, but it is a protected ground under EU equality law (e.g., Directive 2004/113/EC).
-\item \textbf{Art.~22 (automated decisions).} If the classification alone has a legal or similarly significant effect, such as refusing credit, the person has the right not to be subject to it unless an exception applies with safeguards (human intervention, expressing a view, contesting). In \emph{SCHUFA} (C-634/21, 2023) the CJEU held that a score can itself be such a ``decision'' when a third party relies on it heavily.
-\item \textbf{Art.~25 (data protection by design and by default) and Art.~35 (DPIA).} Systematic and extensive profiling with significant effects requires a Data Protection Impact Assessment (Art.~35(3)(a)), which should include fairness metrics like ours; by-design measures include minimisation and separating the audit attribute.
-\item \textbf{EU AI Act (Regulation 2024/1689).} Creditworthiness assessment of natural persons is \emph{high-risk} (Annex~III, point 5(b)), as are recruitment and access to public benefits (points 4 and 5(a)). Providers need risk management (Art.~9), data governance with bias examination (Art.~10(2)(f)--(g), and Art.~10(5) for strictly controlled use of special-category data), human oversight (Art.~14) and accuracy (Art.~15); some deployers need a fundamental-rights impact assessment (Art.~27). These obligations apply from 2~August 2026 under the original timetable, but EU ``digital omnibus'' proposals may move this date.
+\item \textbf{Art.~5 GDPR (principles).} \emph{Fairness} (5(1)(a)) is engaged by a model that disadvantages women; \emph{purpose limitation} (5(1)(b)) limits re-using survey data; \emph{data minimisation} (5(1)(c)) supports excluding health and identifiers; \emph{accuracy} (5(1)(d)) matters given the 29.4\% FNR for women.
+\item \textbf{Art.~6 (lawfulness).} A lender would rely on contract necessity or legitimate interests (6(1)(b)/(f)); the disparity weakens the balancing test for the latter.
+\item \textbf{Art.~9 (special categories).} \texttt{health\_condition} is health data, and no Art.~9(2) exception fits an income model. Sex is not an Art.~9 category but is a protected ground in EU equality law (e.g., Directive 2004/113/EC).
+\item \textbf{Art.~22 (automated decisions).} A decision based solely on automated processing with legal or similarly significant effects, such as refusing credit, needs an exception and safeguards: human intervention, the right to express a view and to contest. In \emph{SCHUFA} (C-634/21, 2023) the CJEU held that a score can itself be such a decision when a third party relies on it heavily.
+\item \textbf{Art.~25 (data protection by design and by default) and Art.~35 (DPIA).} Systematic and extensive profiling with significant effects requires a DPIA (Art.~35(3)(a)), which should include fairness metrics like ours.
+\item \textbf{EU AI Act (Regulation 2024/1689).} Creditworthiness assessment is \emph{high-risk} (Annex~III, point 5(b)), as are recruitment and access to public benefits (points 4 and 5(a)). Providers need risk management (Art.~9), bias examination in data governance (Art.~10(2)(f)--(g), 10(5)), human oversight (Art.~14) and accuracy (Art.~15); some deployers need a fundamental-rights impact assessment (Art.~27). These rules apply from 2~August 2026 under the original timetable, which EU ``digital omnibus'' proposals may change.
 \end{itemize}
 
-\paragraph{Limitations.} None of these laws sets a numerical fairness threshold, and the four-fifths rule has no legal effect in the EU. Group-specific thresholds such as E2 could be challenged as direct differential treatment based on sex; whether they are a permitted positive measure depends on the sector and national law, so the choice needs documentation and legal review.
+\paragraph{Limitations.} No law sets a numerical fairness threshold. Group-specific thresholds such as E2 could be challenged as direct differential treatment; whether they are a permitted positive measure depends on national law, so the choice needs legal review.
 
 % ============================================================= 7
 \section{Recommendations and Mitigation Strategies}
@@ -376,7 +321,7 @@ Table~\ref{tab:recs} links each recommendation to the finding that motivates it 
 
 \begin{table}[H]
 \centering
-\caption{Recommendations for an organisation considering deployment.}
+\caption{Recommendations for deployment.}
 \label{tab:recs}
 \small
 \begin{tabularx}{\textwidth}{p{3.3cm}YY}
@@ -384,31 +329,26 @@ Table~\ref{tab:recs} links each recommendation to the finding that motivates it 
 Measure & Justification from our results & Trade-off / cost\\
 \midrule
 \multicolumn{3}{l}{\emph{Technical}}\\
-Choose and document a fairness target (recommended: equal opportunity) & E2 at 0.40--0.42 equalises TPR at no accuracy cost (0.868) & Group-specific thresholds need legal review; PPV gap widens to 0.074\\
-Re-examine the label & \texttt{sex\_Male} = +0.79 shows the target encodes a sex gap within jobs & Better labels (e.g., verified ability to repay) cost money and time\\
-Proxy and feature review & Proxy AUC 0.673; occupation is the main carrier & Removing predictive features lowers accuracy\\
-Per-group monitoring dashboard (SR, TPR, FPR, PPV, DI with CIs) & DI CI [0.493, 0.630] shows the gap is stable; drift must be detected & Requires retaining sex for auditing, which needs safeguards\\
-Intersectional and robustness checks & Only binary sex and one split were tested & More analysis effort; smaller sub-groups mean wider CIs\\
+Document a fairness target (e.g., equal opportunity) & E2 (0.40--0.42) equalises TPR at no accuracy cost & Needs legal review; PPV gap 0.074\\
+Re-examine the label & \texttt{sex\_Male} = +0.79: the target encodes a within-job sex gap & Better labels cost time and money\\
+Proxy review & Proxy AUC 0.673; occupation is the main carrier & May lower accuracy\\
+Per-group monitoring & DI CI [0.493, 0.630]; drift must be caught & Sex must be kept, with safeguards\\
 \midrule
 \multicolumn{3}{l}{\emph{Organisational}}\\
-DPIA (Art.~35) and AI Act risk management before go-live & High-risk use cases (credit, hiring) & Delays deployment; needs legal and DPO time\\
-Human review of every adverse decision & Art.~22 safeguards; 29.4\% FNR for high-earning women & Slower, more expensive decisions; reviewers can also be biased\\
-Model card and plain-language notices & Coefficients are interpretable and should be disclosed & Disclosure may reveal business logic\\
-Clear accountability (named owner of thresholds; ethics board sign-off) & Threshold choice is a normative decision & Governance overhead\\
-Complaint and appeal channel & Right to contest (Art.~22(3)) & Staff and process cost\\
-Data quality and access controls; separate audit store for sex & Data minimisation and purpose limitation & Extra infrastructure\\
+DPIA and AI Act risk management & High-risk uses (credit, hiring) & Delays deployment\\
+Human review and appeal channel & Art.~22(3); 29.4\% FNR for women & Slower; staff cost\\
+Model card and plain-language notices & Coefficients are interpretable & Reveals business logic\\
+Named owner of thresholds & Threshold choice is normative & Governance overhead\\
+Access controls; separate audit store for sex & Minimisation, purpose limitation & Extra infrastructure\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Human review and monitoring cost the most to operate, but they address the residual risk that no threshold removes.
 
 % ============================================================= 8
 \section{Discussion}
 
-\paragraph{Interpretation.} The model mostly reproduces the gap in the labels (0.558 vs 0.570) while adding a direct sex effect, and no intervention passes the four-fifths rule at the prescribed settings.
-
-\paragraph{Accuracy--fairness trade-off.} Figure~\ref{fig:tradeoff} places the three experiments on one chart. Moving from E1 to E2 improves DI and slightly \emph{raises} accuracy; the cost becomes steep only when DI is forced to 0.80 (threshold 0.24). The size of the trade-off depends on which definition is targeted and how far one goes.
+\paragraph{Accuracy--fairness trade-off.} Figure~\ref{fig:tradeoff} shows that moving from E1 to E2 improves DI and slightly \emph{raises} accuracy; the cost becomes steep only when DI is forced to 0.80 (threshold 0.24). The size of the trade-off depends on the definition targeted.
 
 \begin{figure}[H]
 \centering
@@ -417,13 +357,13 @@ Human review and monitoring cost the most to operate, but they address the resid
 \label{fig:tradeoff}
 \end{figure}
 
-\paragraph{Limitations.} (i) The data are synthetic, so the true pay gap is unknown. (ii) We use one prescribed split; the bootstrap covers test-set uncertainty only. (iii) Sex is binary in the data, and we did not test intersections (e.g., sex $\times$ nationality). (iv) We did not compare more complex models, and (v) did not check calibration within groups.
+\paragraph{Limitations.} (i) The data are synthetic, so the true pay gap is unknown. (ii) One prescribed split; the bootstrap covers test-set uncertainty only. (iii) Sex is binary and intersections were not tested. (iv) No comparison with more complex models and (v) no calibration check within groups.
 
-\paragraph{Practical implications.} An income model like this one should not make fully automated significant decisions. It can support human decision-makers if its group-level behaviour is measured, disclosed and monitored.
+\paragraph{Practical implications.} An income model like this one should not make fully automated significant decisions; it can support human decision-makers if its group-level behaviour is measured, disclosed and monitored.
 
 % ============================================================= 9
 \section{Conclusion}
-\textbf{RQ1:} Yes: the baseline selects 20.0\% of women and 35.9\% of men (DI 0.558, 95\% CI 0.493--0.630) and fails the four-fifths rule. \textbf{RQ2:} Women have a lower TPR (0.706 vs 0.760), FPR (0.055 vs 0.102) and PPV (0.785 vs 0.827); their higher accuracy reflects their lower base rate. \textbf{RQ3:} A 0.40 female threshold raises DI to 0.643 at no accuracy cost and roughly equalises TPR, but widens the PPV gap and still fails; passing requires a threshold of 0.24. \textbf{RQ4:} Removing \texttt{sex} raises DI to 0.699 but still fails and changes only 3\% of decisions, because of proxies (AUC 0.673). Since base rates differ, no classifier satisfies every fairness definition: the organisation must choose and justify one, and add a DPIA, documentation, human oversight, monitoring and an appeal process.
+\textbf{RQ1:} Yes: the baseline selects 20.0\% of women and 35.9\% of men (DI 0.558, 95\% CI 0.493--0.630) and fails the four-fifths rule. \textbf{RQ2:} Women have a lower TPR (0.706 vs 0.760), FPR (0.055 vs 0.102) and PPV (0.785 vs 0.827); their higher accuracy reflects their lower base rate. \textbf{RQ3:} A 0.40 female threshold raises DI to 0.643 at no accuracy cost and roughly equalises TPR, but widens the PPV gap and still fails; passing requires a threshold of 0.24. \textbf{RQ4:} Removing \texttt{sex} raises DI to 0.699 but changes only 3\% of decisions and still fails, because of proxies (AUC 0.673). No classifier can satisfy every fairness definition here; the organisation must choose and justify one, with a DPIA, human oversight, monitoring and an appeal process.
 
 % ============================================================= REFERENCES
 \newpage
@@ -466,7 +406,70 @@ Pedregosa, F., Varoquaux, G., Gramfort, A., Michel, V., Thirion, B., Grisel, O.,
 % ============================================================= APPENDICES
 \newpage
 \appendix
+\section{Variables and Metric Definitions}
+\label{app:defs}
+
+\begin{table}[H]
+\centering
+\caption{Variables in \texttt{census\_synthetic.csv} and their role in this study.}
+\label{tab:vars}
+\small
+\begin{tabularx}{\textwidth}{lYl}
+\toprule
+Column & Content & Role \\
+\midrule
+\texttt{person\_id} & Row number 1--10{,}000 (pseudonymous ID) & excluded \\
+\texttt{age}, \texttt{hours\_per\_week} & Numerical (age 18--80; hours 0 if not working) & feature \\
+\texttt{sex} & Female (4{,}735) / Male (5{,}265) & feature \& protected attribute \\
+\texttt{nationality}, \texttt{city} & 10 and 8 categories (quasi-identifiers) & feature \\
+\texttt{education}, \texttt{occupation}, \texttt{marital\_status} & 5, 9 and 4 categories & feature \\
+\texttt{annual\_income\_eur} & Yearly income (sensitive) & excluded -- target leakage \\
+\texttt{income\_class} & \texttt{>=30K} (31.0\%) / \texttt{<30K} & target \\
+\texttt{health\_condition} & Special-category data (GDPR Art.~9) & excluded \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Metric definitions (Lecture 10 \S2.4).}
+\label{tab:defs}
+\small
+\begin{tabular}{lll}
+\toprule
+Metric & Formula & Associated fairness notion\\
+\midrule
+Accuracy & $(TP+TN)/n$ & overall accuracy equality\\
+Selection rate (SR) & $(TP+FP)/n$ & demographic parity\\
+True positive rate (TPR) & $TP/(TP+FN)$ & equal opportunity\\
+False positive rate (FPR) & $FP/(FP+TN)$ & equalised odds (with TPR)\\
+Positive predictive value (PPV) & $TP/(TP+FP)$ & predictive parity\\
+Disparate impact (DI) & $\min_g SR_g / \max_g SR_g$ & four-fifths rule: DI $\ge 0.80$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \section{Additional Results}
+\label{app:results}
+
+\begin{table}[H]
+\centering
+\caption{Female metrics before and after post-processing (male metrics are unchanged by construction).}
+\label{tab:e2}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Female group & Accuracy & SR & TPR & FPR & FNR & PPV\\
+\midrule
+E1 baseline (0.50) & 0.892 & 0.200 & 0.706 & 0.055 & 0.294 & 0.785\\
+E2 post-processed (0.40) & 0.894 & 0.231 & 0.781 & 0.073 & 0.219 & 0.753\\
+Change & $+0.003$ & $+0.031$ & $+0.075$ & $+0.018$ & $-0.075$ & $-0.032$\\
+\midrule
+Male (0.50, both) & 0.844 & 0.359 & 0.760 & 0.102 & 0.240 & 0.827\\
+\bottomrule
+\end{tabular}
+\end{table}
+
 
 \begin{table}[H]
 \centering
