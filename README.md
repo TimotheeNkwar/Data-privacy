@@ -1,74 +1,77 @@
-# DASC482 – Projet A4 : Audit d'équité d'un modèle de revenu
+# DASC482 – Project A4: Fairness Audit of an Income Prediction Model
 
-Audit d'équité femmes/hommes d'une régression logistique qui prédit `income_class` (`>=30K`) sur le jeu de données synthétique `census_synthetic.csv`.
+A fairness audit, by sex, of a logistic regression that predicts `income_class` (`>=30K`) on the synthetic dataset `census_synthetic.csv`.
 
-## Contenu du dossier
+## Contents
 
-| Fichier / dossier | Rôle |
+| File / folder | Purpose |
 |---|---|
-| `DASC482_A4_Fairness_Audit.ipynb` | Notebook complet : chargement, EDA, modèle, métriques d'équité, règle des 4/5, post-traitement, modèle sans `sex` |
-| `DASC482_A4_Fairness_Audit_Report.tex` | Source LaTeX du rapport |
-| `DASC482_A4_Fairness_Audit_Report.pdf` | Rapport compilé |
-| `census_synthetic.csv` | Jeu de données fourni (10 000 lignes, synthétique) |
-| `figures/` | Graphiques produits par le notebook + logo CIU (utilisés par le rapport) |
-| `results/` | Tableaux CSV et `key_results.json` produits par le notebook (chiffres repris dans le rapport) |
-| `.venv/` | Environnement Python local (déjà installé) |
+| `DASC482_A4_Fairness_Audit.ipynb` | Full notebook: loading, EDA, model, fairness metrics, four-fifths rule, post-processing, model without `sex` |
+| `DASC482_A4_Fairness_Audit_Report.tex` | LaTeX source of the report |
+| `DASC482_A4_Fairness_Audit_Report.pdf` | Compiled report |
+| `census_synthetic.csv` | Dataset provided by the instructor (10,000 rows, synthetic) |
+| `figures/` | Charts produced by the notebook + CIU logo (used by the report) |
+| `results/` | CSV tables and `key_results.json` produced by the notebook (the numbers quoted in the report) |
 
-## 1. Exécuter le notebook
+## 1. Run the notebook
 
-### Option A — en local (environnement déjà prêt)
+### Option A — fresh copy (any machine)
+
+```bash
+git clone https://github.com/TimotheeNkwar/Data-privacy.git
+cd Data-privacy
+python3 -m venv .venv
+.venv/bin/pip install pandas numpy matplotlib seaborn scikit-learn jupyterlab nbconvert ipykernel
+.venv/bin/jupyter lab DASC482_A4_Fairness_Audit.ipynb
+# then: Run > Run All Cells
+```
+
+Versions used: Python 3.14, pandas 3.0.3, NumPy 2.4.6, scikit-learn 1.9.1, matplotlib 3.10, seaborn 0.13.2.
+
+### Option B — existing local environment
+
+If `.venv/` is already installed in the project folder:
 
 ```bash
 cd ~/My-Projects/Data-privacy
 
-# Ouvrir et exécuter dans le navigateur
+# Open and run in the browser
 .venv/bin/jupyter lab DASC482_A4_Fairness_Audit.ipynb
-# puis : menu Run > Run All Cells
 
-# OU exécuter en ligne de commande (sans ouvrir le navigateur)
+# OR run from the command line (no browser)
 .venv/bin/jupyter nbconvert --to notebook --execute --inplace DASC482_A4_Fairness_Audit.ipynb
 ```
 
-`census_synthetic.csv` doit être dans le même dossier que le notebook.
-
-### Option B — recréer l'environnement (autre machine)
-
-```bash
-python3 -m venv .venv
-.venv/bin/pip install pandas numpy matplotlib seaborn scikit-learn jupyterlab nbconvert ipykernel
-.venv/bin/jupyter lab DASC482_A4_Fairness_Audit.ipynb
-```
-
-Versions utilisées : Python 3.14, pandas 3.0.3, NumPy 2.4.6, scikit-learn 1.9.1, matplotlib 3.10, seaborn 0.13.2.
+`census_synthetic.csv` must be in the same folder as the notebook.
 
 ### Option C — Google Colab
 
-1. Aller sur <https://colab.research.google.com> → *Fichier > Importer un notebook* → choisir le `.ipynb`.
-2. *Exécution > Tout exécuter*. Si le CSV est absent, une fenêtre d'upload s'ouvre : choisir `census_synthetic.csv`.
-3. Les dossiers `figures/` et `results/` sont créés dans Colab ; les télécharger si besoin (icône dossier à gauche).
+1. Go to <https://colab.research.google.com> → *File > Upload notebook* → choose the `.ipynb`.
+2. *Runtime > Run all*. If the CSV is missing, an upload dialog opens: choose `census_synthetic.csv`.
+3. The `figures/` and `results/` folders are created in Colab; download them if needed (folder icon on the left).
 
-L'exécution complète prend environ 1 minute. Elle **régénère** `figures/` et `results/` (graine fixée : `random_state=1`, résultats identiques à chaque exécution).
+A full run takes about 1 minute. It **regenerates** `figures/` and `results/` (fixed seed `random_state=1`, so results are identical on every run).
 
-## 2. Compiler le rapport LaTeX
+## 2. Compile the LaTeX report
 
 ```bash
 cd ~/My-Projects/Data-privacy
 pdflatex DASC482_A4_Fairness_Audit_Report.tex
-pdflatex DASC482_A4_Fairness_Audit_Report.tex   # 2e passe pour la table des matières
-rm -f *.aux *.log *.out *.toc                    # nettoyage (optionnel)
+pdflatex DASC482_A4_Fairness_Audit_Report.tex   # second pass for the table of contents
+rm -f *.aux *.log *.out *.toc                    # clean-up (optional)
 ```
 
-**Overleaf :** créer un projet, téléverser le `.tex` **et tout le dossier `figures/`** (logo compris), puis compiler avec pdfLaTeX.
+**Overleaf:** create a project, upload the `.tex` **and the whole `figures/` folder** (logo included), then compile with pdfLaTeX.
 
-## 3. Ordre recommandé
+## 3. Recommended order
 
-1. Exécuter le notebook (régénère figures et résultats).
-2. Compiler le rapport.
-3. Si un chiffre change dans `results/key_results.json`, mettre à jour le texte du `.tex` correspondant (les chiffres du rapport sont écrits à la main à partir de ces fichiers).
+1. Run the notebook (regenerates figures and results).
+2. Compile the report.
+3. If a number changes in `results/key_results.json`, update the matching text in the `.tex` (the report's numbers are typed by hand from these files).
 
-## 4. À compléter avant la remise
+## 4. To complete before submission
 
-- Page de titre : numéro de groupe, noms, numéros d'étudiant, date.
-- Annexe C (tableau de contribution) et annexe D (déclaration d'usage de l'IA).
-- Renommer le PDF : `Group##_A4_Report.pdf`.
-- Préparer les diapositives (`Group##_A4_Slides.pdf`, 8–12 slides) — les graphiques de `figures/` peuvent être réutilisés.
+- Appendix D (contribution table): the *Main tasks* and *Sections written* columns.
+- Appendix E (AI-use statement): check that it describes how AI was actually used.
+- Rename the PDF: `Group##_A4_Report.pdf`.
+- Prepare the slides (`Group##_A4_Slides.pdf`, 8–12 slides); the charts in `figures/` can be reused.
